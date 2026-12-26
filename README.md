@@ -4,7 +4,8 @@ Turn any photo into a **living portrait made of glowing ASCII characters**: it b
 blinks, follows your cursor with its eyes, and its hair blows in the wind, strand by strand.
 
 Plain HTML + CSS + JavaScript on a `<canvas>`. No libraries, no build step, no install, no
-server, and **your photo never leaves your computer**.
+server, and **your photo never leaves your computer**. No API key or Gemini account is needed:
+photos are processed entirely in your browser.
 
 Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for more AI builds like this.
 
@@ -15,8 +16,8 @@ Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for
 1. Download this repo (**Code → Download ZIP**, then unzip) or `git clone` it.
 2. Double-click **`index.html`** to open it in Chrome, Edge, Firefox or Safari.
 3. Click **Choose a photo** (or drop a photo onto the page).
-4. Press **`C`**, then click **the eye on the left of the screen**, **the eye on the right**, and
-   **the bottom of the chin**. Blinking and eye-tracking switch on.
+4. Optional: click **Calibrate** (or press **`C`**), then click **the eye on the left of the
+   screen**, **the eye on the right**, and **the bottom of the chin**. Blinking and eye-tracking switch on.
 
 That's the whole portrait, live in your browser. Read on to make it permanent and fine-tune it.
 
@@ -36,7 +37,7 @@ your photo into a file the page can load. It needs [Node.js](https://nodejs.org)
 4. Open `my-portrait.js` in any text editor and replace the `eyes` and `face` lines at the top
    with that block. Save and reload the page.
 
-> 🔒 `my-portrait.js` and photo files are listed in `.gitignore`, so they are **never committed**.
+> 🔒 `my-portrait.js` and the example `my-photo.*` files are listed in `.gitignore`, so they are **not committed**.
 > Your photo stays private even if you push this repo to GitHub.
 
 ## 3. Fine-tune it (optional)
@@ -80,12 +81,19 @@ In `animated-ascii.js` you can also change:
 |---|---|
 | Move the mouse | Gentle ripples and a soft spotlight follow the cursor; the eyes follow you |
 | Click / tap | A ripple spreads through the portrait |
-| `C` | Set-up: click eyes and chin |
+| **Calibrate** or `C` | Set-up: click eyes and chin |
 | `D` | Show the photo and all settings as green shapes |
-| `T` | Switch between dark (colour on black) and paper (colour ink on white) |
-| `S` | Save the current frame as a PNG |
-| `R` | Replay the reveal |
+| **Theme** or `T` | Switch between dark (colour on black) and paper (colour ink on white) |
+| **Save image** or `S` | Save the current frame as a PNG |
+| **Replay** or `R` | Replay the reveal |
+| **Change photo** | Load another image |
 | Drop a photo | Load a different photo instantly |
+
+## Telugu love songs
+
+Use the music button to play Aditya Music's [Best Telugu Love Songs](https://www.youtube.com/playlist?list=PLC7H5BAFKZaA)
+playlist. The playlist is embedded from YouTube; playback is loaded only after you open the player,
+and YouTube's own playback and availability rules apply.
 
 ## What's alive
 
@@ -105,19 +113,21 @@ In `animated-ascii.js` you can also change:
 
 - **Privately:** zip the folder (including `my-portrait.js`) and send it. The receiver just
   double-clicks `index.html`.
-- **As a public web page (GitHub Pages):** only if you're happy for your photo to be public,
-  delete the `my-portrait.js` line from `.gitignore`, commit it, push to GitHub, then go to
-  *Settings → Pages* and deploy from the main branch.
+- **As a public web page (GitHub Pages):** the included Actions workflow publishes the app when
+  changes are pushed to `main`. In *Settings → Pages*, set the source to **GitHub Actions** if
+  Pages has not been enabled for the repository. The workflow deploys the app files only and
+  intentionally does not publish `my-portrait.js` or your photo.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The page |
-| `style.css` | Layout, welcome screen and messages |
+| `style.css` | Responsive studio layout, welcome screen and messages |
 | `animated-ascii.js` | Everything else: photo → characters, animation, interaction (commented) |
 | `portrait.js` | Default settings, no photo (safe to commit) |
 | `my-portrait.js` | *Created by you*: your photo + settings (git-ignored) |
+| `.github/workflows/deploy-pages.yml` | Publishes the photo-free app to GitHub Pages |
 | `tools/embed-photo.js` | Bakes a photo into `my-portrait.js` |
 
 ## How it works

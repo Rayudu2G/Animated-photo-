@@ -317,6 +317,13 @@
   // Character + colour for every cell depend on the theme.
   function applyTheme() {
     document.body.dataset.theme = theme;
+    const themeButton = document.getElementById("theme-button");
+    if (themeButton) {
+      const label = themeButton.querySelector(".tool-label");
+      if (label) label.textContent = theme === "dark" ? "Paper" : "Dark";
+      themeButton.title = `Switch to ${theme === "dark" ? "paper" : "dark"} theme (T)`;
+      themeButton.setAttribute("aria-label", `Switch to ${theme === "dark" ? "paper" : "dark"} theme`);
+    }
     for (const cell of cells) {
       const { lum, R, G, B } = cell;
       // High contrast: shadows thin out, skin and highlights become bright solid glyphs.
@@ -655,6 +662,8 @@
     const img = new Image();
     img.onload = () => {
       image = img;
+      document.body.dataset.hasPortrait = "true";
+      showWorkspace();
       if (newSettings) settings = newSettings;
       startTime = performance.now();
       build();
@@ -669,7 +678,11 @@
   const showToast = (html) => { toast.innerHTML = html; toast.hidden = !html; };
 
   function loadFile(file) {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Choose an image file to create your portrait.");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       // A new photo: keep the wind/clothing defaults, but eyes and hand are unknown until set up.
@@ -684,7 +697,10 @@
   window.addEventListener("dragover", (e) => e.preventDefault());
   window.addEventListener("drop", (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
   const picker = document.getElementById("picker");
-  if (picker) picker.addEventListener("change", () => loadFile(picker.files[0]));
+  if (picker) picker.addEventListener("change", () => {
+    loadFile(picker.files[0]);
+    picker.value = "";
+  });
 
   // ---------- Set-up mode (press C): click left eye, right eye, chin ----------
   let calib = null;
@@ -729,23 +745,56 @@
   document.addEventListener("pointerleave", () => { mouse.active = false; });
   window.addEventListener("blur", () => { mouse.active = false; });
   window.addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest("#welcome, #toast pre")) return;
+    if (e.target.closest && e.target.closest("#welcome, #toast pre, #app-header, button, label, input")) return;
     if (calib && calib.done) { calib = null; showToast(""); return; }
     if (calib) { calibClick(e.clientX, e.clientY); return; }
     setMouse(e.clientX, e.clientY);
     ripples.push({ x: e.clientX, y: e.clientY, t: (performance.now() - startTime) / 1000 });
   });
+  function saveFrame() {
+    const dpr = canvas.width / window.innerWidth;
+    const out = document.createElement("canvas");
+    out.width = Math.round(stage.w * dpr); out.height = Math.round(stage.h * dpr);
+    out.getContext("2d").drawImage(canvas, stage.x * dpr, stage.y * dpr, out.width, out.height, 0, 0, out.width, out.height);
+    const a = document.createElement("a");
+    a.download = "animated-ascii-portrait.png"; a.href = out.toDataURL("image/png"); a.click();
+  }
+  const themeButton = document.getElementById("theme-button");
+  const changePhotoButton = document.getElementById("change-photo-button");
+  const workspaceActions = document.getElementById("workspace-actions");
+  const headerNote = document.getElementById("header-note");
+  const musicButton = document.getElementById("music-button");
+  const musicDialog = document.getElementById("music-dialog");
+  const musicPlayer = document.getElementById("music-player");
+  function showWorkspace() {
+    workspaceActions.hidden = false;
+    headerNote.hidden = true;
+  }
+  const toggleTheme = () => {
+    theme = theme === "dark" ? "paper" : "dark";
+    localStorage.setItem("ascii-theme", theme);
+    applyTheme();
+  };
+  document.getElementById("setup-button").addEventListener("click", startCalib);
+  themeButton.addEventListener("click", toggleTheme);
+  document.getElementById("replay-button").addEventListener("click", () => { startTime = performance.now(); });
+  document.getElementById("save-button").addEventListener("click", saveFrame);
+  changePhotoButton.addEventListener("click", () => picker.click());
+  musicButton.addEventListener("click", () => {
+    if (musicDialog.open) return;
+    musicDialog.showModal();
+    musicPlayer.src = "https://www.youtube-nocookie.com/embed/videoseries?list=PLC7H5BAFKZaA&rel=0";
+  });
+  document.getElementById("music-close").addEventListener("click", () => musicDialog.close());
+  musicDialog.addEventListener("click", (e) => {
+    if (e.target === musicDialog) musicDialog.close();
+  });
+  musicDialog.addEventListener("close", () => { musicPlayer.src = ""; });
   window.addEventListener("keydown", (e) => {
+    if (e.target.matches && e.target.matches("input, textarea, select, [contenteditable='true']")) return;
     const k = e.key.toLowerCase();
-    if (k === "t") { theme = theme === "dark" ? "paper" : "dark"; localStorage.setItem("ascii-theme", theme); applyTheme(); }
-    if (k === "s") {   // save the current frame
-      const dpr = canvas.width / window.innerWidth;
-      const out = document.createElement("canvas");
-      out.width = Math.round(stage.w * dpr); out.height = Math.round(stage.h * dpr);
-      out.getContext("2d").drawImage(canvas, stage.x * dpr, stage.y * dpr, out.width, out.height, 0, 0, out.width, out.height);
-      const a = document.createElement("a");
-      a.download = "animated-ascii-portrait.png"; a.href = out.toDataURL("image/png"); a.click();
-    }
+    if (k === "t") toggleTheme();
+    if (k === "s") saveFrame();
     if (k === "r") startTime = performance.now();
     if (k === "d") debug = !debug;
     if (k === "c") startCalib();
